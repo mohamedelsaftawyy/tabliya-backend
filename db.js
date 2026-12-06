@@ -2,7 +2,7 @@ const mysql = require("mysql2/promise");
 const dotenv = require("dotenv");
 dotenv.config();
 
-// One shared connection pool for the whole app 
+// One shared connection pool for the whole app (Singleton)
 // Login details come from .env so no password is written in the code
 const db = mysql.createPool({
     host: process.env.DB_HOST,
@@ -30,7 +30,24 @@ const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
     );
 `;
 
+// Create Auth Logs Table (security logging)
+// Every sign-up, login (success AND failure) and logout is saved here
+// USER_ID can be NULL: a failed login with an unknown email has no user
+// ON DELETE SET NULL: if a user is deleted, their logs are kept
+const createAuthLogTable = `CREATE TABLE IF NOT EXISTS AUTH_LOGS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NULL,
+        EMAIL VARCHAR(255) NOT NULL,
+        EVENT ENUM('register', 'login', 'logout') NOT NULL,
+        SUCCESS BOOLEAN NOT NULL,
+        IP_ADDRESS VARCHAR(45) NOT NULL,
+        CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE SET NULL
+    );
+`;
+
 module.exports = {
     db,
-    createUserTable
+    createUserTable,
+    createAuthLogTable
 }

@@ -5,7 +5,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 // Routers – each line is added when that routes file is created
-// const authRouter = require('./routes/authRoutes');
+ const authRouter = require('./routes/authRoutes');
 // const userRouter = require('./routes/userRoutes');
 // const menuRouter = require('./routes/menuRoutes');
 
@@ -20,7 +20,7 @@ app.use(cors({
 }));
 app.use(cookieParser());
 
-// app.use('/api/v1/auth', authRouter);
+ app.use('/api/v1/auth', authRouter);
 // app.use('/api/v1/users', userRouter);
 // app.use('/api/v1/menu', menuRouter);
 
