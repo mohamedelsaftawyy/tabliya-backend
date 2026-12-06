@@ -2,8 +2,10 @@ const express = require('express');
 const {
     registerUser, 
     loginUser,
-    logoutUser
+    logoutUser,
+    getMe
 } = require('../controllers/authController');
+const verifyToken = require('../middleware/verifyToken');
 
 const authRouter = express.Router();
 
@@ -15,5 +17,8 @@ authRouter.post('/login', loginUser);
 
 // Logout a user
 authRouter.post('/logout', logoutUser);
+
+// Get the logged-in user (must be logged in)
+authRouter.get('/me', verifyToken, getMe);
 
 module.exports = authRouter;

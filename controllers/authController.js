@@ -193,8 +193,36 @@ const logoutUser = (req, res) => {
     });
 }
 
+// Returns the logged-in user's details (used by the frontend to show "Welcome, ...")
+// req.user.id comes from verifyToken; the password is never selected
+const getMe = async (req, res) => {
+    const query = `
+        SELECT ID, NAME, EMAIL, PHONE, ADDRESS, ROLE FROM USERS WHERE ID = ?
+    `;
+
+    try {
+        const [users] = await db.query(query, [req.user.id]);
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        return res.status(200).json({
+            user: users[0]
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Database error'
+        });
+    }
+};
+
 module.exports = {
     registerUser,
     loginUser,
-    logoutUser
+    logoutUser,
+    getMe
 };
