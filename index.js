@@ -10,6 +10,7 @@ const menuRouter = require('./routes/menuRoutes');
 const cartRouter = require('./routes/cartRoutes');
 const orderRouter = require('./routes/orderRoutes');
 const reservationRouter = require('./routes/reservationRoutes');
+const userRouter = require('./routes/userRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -27,6 +28,7 @@ app.use('/api/v1/menu', menuRouter);
 app.use('/api/v1/cart', cartRouter);
 app.use('/api/v1/orders', orderRouter);
 app.use('/api/v1/reservations', reservationRouter);
+app.use('/api/v1/users', userRouter);
 
 // Unknown route -> 404 as JSON (instead of Express's default HTML page)
 app.use((req, res) => {
