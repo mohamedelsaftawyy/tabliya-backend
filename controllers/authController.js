@@ -7,7 +7,7 @@ const {
     validateEmail,
     validatePassword
 } = require('../utils/validators');
-const signToken = require('../utils/signToken')
+const signToken = require('../utils/signToken');
 const logAuthEvent = require('../utils/authLogger');
 
 dotenv.config();
@@ -61,6 +61,7 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(cleanPassword, 12);
 
         // 6. Parameterized query
+        // New accounts are always 'customer' (the admin is made by the seed script)
         const query = `
             INSERT INTO USERS (NAME, EMAIL, PASSWORD, PHONE, ADDRESS, ROLE)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -81,11 +82,12 @@ const registerUser = async (req, res) => {
         // set token in cookie
         res.cookie('authToken', token, {
             httpOnly: true,
-        secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS            sameSite: 'lax', // Adjust based on your needs
+            secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
+            sameSite: 'lax',
             maxAge: 60 * 60 * 1000 // 1 hour
         });
 
-        // save security log
+        // Security log: successful sign-up
         await logAuthEvent(result.insertId, cleanEmail, 'register', true, req.ip);
 
         return res.status(201).json({
@@ -94,7 +96,9 @@ const registerUser = async (req, res) => {
 
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
+            // Security log: failed sign-up (email already used)
             await logAuthEvent(null, cleanEmail, 'register', false, req.ip);
+
             return res.status(409).json({
                 message: 'Email already exists'
             });
@@ -128,7 +132,9 @@ const loginUser = async (req, res) => {
         ]);
 
         if (users.length === 0) {
+            // Security log: failed login (no account with this email)
             await logAuthEvent(null, cleanEmail, 'login', false, req.ip);
+
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
@@ -143,9 +149,21 @@ const loginUser = async (req, res) => {
         );
 
         if (!isMatch) {
+            // Security log: failed login (wrong password)
             await logAuthEvent(user.ID, cleanEmail, 'login', false, req.ip);
+
             return res.status(401).json({
                 message: 'Invalid email or password.'
+            });
+        }
+
+        // Deactivated accounts can't log in (the admin turned them off)
+        // This check is AFTER the password check, so only someone with the right password sees this message
+        if (!user.IS_ACTIVE) {
+            await logAuthEvent(user.ID, cleanEmail, 'login', false, req.ip);
+
+            return res.status(403).json({
+                message: 'This account has been deactivated'
             });
         }
 
@@ -156,11 +174,11 @@ const loginUser = async (req, res) => {
         res.cookie('authToken', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
-            sameSite: 'lax', 
+            sameSite: 'lax',
             maxAge: 60 * 60 * 1000 // 1 hour
         });
 
-        // save security log
+        // Security log: successful login
         await logAuthEvent(user.ID, cleanEmail, 'login', true, req.ip);
 
         return res.status(200).json({
@@ -190,7 +208,7 @@ const logoutUser = (req, res) => {
     return res.status(200).json({
         message: 'User logged out successfully'
     });
-}
+};
 
 // Returns the logged-in user's details (used by the frontend to show "Welcome, ...")
 // req.user.id comes from verifyToken; the password is never selected
@@ -198,24 +216,14 @@ const getMe = async (req, res) => {
     const query = `
         SELECT ID, NAME, EMAIL, PHONE, ADDRESS, ROLE FROM USERS WHERE ID = ?
     `;
-
     try {
         const [users] = await db.query(query, [req.user.id]);
-
         if (users.length === 0) {
-            return res.status(404).json({
-                message: 'User not found'
-            });
+            return res.status(404).json({ message: 'User not found' });
         }
-
-        return res.status(200).json({
-            user: users[0]
-        });
-
+        return res.status(200).json({ user: users[0] });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Database error'
-        });
+        return res.status(500).json({ message: 'Database error' });
     }
 };
 
