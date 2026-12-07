@@ -10,6 +10,7 @@ dotenv.config();
  const menuRouter = require('./routes/menuRoutes');
  const cartRouter = require('./routes/cartRoutes');
  const orderRouter = require('./routes/orderRoutes');
+ const reservationRouter = require('./routes/reservationRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -27,6 +28,7 @@ app.use(cookieParser());
  app.use('/api/v1/menu', menuRouter);
  app.use('/api/v1/cart', cartRouter);
  app.use('/api/v1/orders', orderRouter);
+ app.use('/api/v1/reservations', reservationRouter);
 
 module.exports = {
   app,
