@@ -44,10 +44,39 @@ const createAuthLogTable = `CREATE TABLE IF NOT EXISTS AUTH_LOGS (
         CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE SET NULL
     );
+    
+`;
+
+// Create Categories Table (Breakfast, Mains, Sandwiches, Desserts, Drinks)
+// NAME is UNIQUE so the same category can't be added twice
+const createCategoryTable = `CREATE TABLE IF NOT EXISTS CATEGORIES (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        NAME VARCHAR(50) UNIQUE NOT NULL
+    );
+`;
+
+// Create Menu Items Table (one row per dish)
+// CATEGORY_ID links each dish to its category (FOREIGN KEY)
+// PRICE is DECIMAL so money is stored exactly (no rounding errors)
+// IMAGE stores only the file name, e.g. 'koshari.jpg' (the file is in the frontend images folder)
+// IS_AVAILABLE lets the admin mark a dish as sold out without deleting it
+const createMenuItemTable = `CREATE TABLE IF NOT EXISTS MENU_ITEMS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        CATEGORY_ID INT NOT NULL,
+        NAME VARCHAR(100) NOT NULL,
+        DESCRIPTION VARCHAR(255) NULL,
+        PRICE DECIMAL(8, 2) NOT NULL,
+        IMAGE VARCHAR(255) NULL,
+        IS_AVAILABLE BOOLEAN NOT NULL DEFAULT TRUE,
+        CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (CATEGORY_ID) REFERENCES CATEGORIES(ID)
+    );
 `;
 
 module.exports = {
     db,
     createUserTable,
-    createAuthLogTable
+    createAuthLogTable,
+    createCategoryTable,
+    createMenuItemTable
 }
