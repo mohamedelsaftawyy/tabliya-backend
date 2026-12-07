@@ -4,7 +4,8 @@ const {
   createUserTable,
   createAuthLogTable,
   createCategoryTable,
-  createMenuItemTable } = require('./db.js');
+  createMenuItemTable,
+createCartItemTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -23,6 +24,10 @@ async function startServer() {
 
     await db.query(createMenuItemTable);
     console.log('Menu items table created or already exists.');
+
+        // CART_ITEMS last: it points to USERS and MENU_ITEMS
+    await db.query(createCartItemTable);
+    console.log('Cart items table created or already exists.');
 
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);

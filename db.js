@@ -73,10 +73,26 @@ const createMenuItemTable = `CREATE TABLE IF NOT EXISTS MENU_ITEMS (
     );
 `;
 
+// Create Cart Items Table (dishes a customer picked but has not ordered yet)
+// UNIQUE (USER_ID, MENU_ITEM_ID): the same dish appears once per user, adding it again increases QUANTITY
+// ON DELETE CASCADE: if the user or the dish is deleted, its cart rows are deleted too
+const createCartItemTable = `CREATE TABLE IF NOT EXISTS CART_ITEMS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        MENU_ITEM_ID INT NOT NULL,
+        QUANTITY INT NOT NULL DEFAULT 1,
+        ADDED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (MENU_ITEM_ID) REFERENCES MENU_ITEMS(ID) ON DELETE CASCADE,
+        UNIQUE (USER_ID, MENU_ITEM_ID)
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
     createAuthLogTable,
     createCategoryTable,
-    createMenuItemTable
+    createMenuItemTable,
+    createCartItemTable
 }
