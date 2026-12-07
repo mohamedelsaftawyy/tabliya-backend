@@ -42,6 +42,66 @@ const updateMyProfile = async (req, res) => {
     }
 };
 
+// Admin: list every user (the PASSWORD column is never selected)
+const getAllUsers = async (req, res) => {
+    try {
+        const query = `SELECT ID, NAME, EMAIL, PHONE, ADDRESS, ROLE, IS_ACTIVE, CREATED_AT
+            FROM USERS ORDER BY CREATED_AT DESC`;
+        const [users] = await db.query(query);
+
+        return res.status(200).json({
+            status: "success",
+            results: users.length,
+            data: users
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
+// Admin: activate or deactivate a customer account
+// Deactivating keeps the account and its orders, but the user can't log in
+const updateUserStatus = async (req, res) => {
+    const id = Number(req.params.id);
+    const { isActive } = req.body;
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Invalid user ID"
+        });
+    }
+
+    if (typeof isActive !== 'boolean') {
+        return res.status(400).json({
+            message: "isActive must be true or false"
+        });
+    }
+
+    try {
+        // "AND ROLE = 'customer'" -> the admin account can't be deactivated
+        const query = "UPDATE USERS SET IS_ACTIVE = ? WHERE ID = ? AND ROLE = 'customer'";
+        const [result] = await db.query(query, [isActive, id]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Customer not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: isActive ? "Account activated" : "Account deactivated"
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
 module.exports = {
-    updateMyProfile
+    updateMyProfile,
+    getAllUsers,
+    updateUserStatus
 };
