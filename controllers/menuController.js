@@ -70,7 +70,7 @@ const retrieveMenuItemById = async (req, res) => {
         res.cookie('lastViewedItem', String(id), {
             maxAge: 24 * 60 * 60 * 1000, // 24 hours
             httpOnly: true,
-            secure: false, // Set to true in production
+            secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
             sameSite: 'lax'
         });
 

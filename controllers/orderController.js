@@ -98,7 +98,7 @@ const placeOrder = async (req, res) => {
             res.cookie('preferredOrderType', orderType, {
                 maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
                 httpOnly: true,
-                secure: false, // Set to true in production
+                secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
                 sameSite: 'lax'
             });
 

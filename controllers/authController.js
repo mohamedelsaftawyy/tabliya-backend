@@ -81,8 +81,7 @@ const registerUser = async (req, res) => {
         // set token in cookie
         res.cookie('authToken', token, {
             httpOnly: true,
-            secure: false, // Set to true in production
-            sameSite: 'lax', // Adjust based on your needs
+        secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS            sameSite: 'lax', // Adjust based on your needs
             maxAge: 60 * 60 * 1000 // 1 hour
         });
 
@@ -156,7 +155,7 @@ const loginUser = async (req, res) => {
         // Set token in cookie
         res.cookie('authToken', token, {
             httpOnly: true,
-            secure: false, // Set to true in production
+            secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
             sameSite: 'lax', 
             maxAge: 60 * 60 * 1000 // 1 hour
         });
@@ -184,7 +183,7 @@ const loginUser = async (req, res) => {
 const logoutUser = (req, res) => {
     res.clearCookie('authToken', {
         httpOnly: true,
-        secure: false, // Set to true in production
+        secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
         sameSite: 'lax'
     });
 
