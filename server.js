@@ -8,7 +8,8 @@ const {
   createCartItemTable,
   createOrderTable,
   createOrderItemTable,
-  createOrderStatusHistoryTable } = require('./db.js');
+  createOrderStatusHistoryTable,
+createReservationTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -41,6 +42,9 @@ async function startServer() {
 
     await db.query(createOrderStatusHistoryTable);
     console.log('Order status history table created or already exists.');
+
+        await db.query(createReservationTable);
+    console.log('Reservations table created or already exists.');
 
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);

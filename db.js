@@ -129,6 +129,21 @@ const createOrderStatusHistoryTable = `CREATE TABLE IF NOT EXISTS ORDER_STATUS_H
     );
 `;
 
+// Create Reservations Table (table bookings)
+// STATUS: 'pending' until the admin confirms it; the customer or the admin can cancel it
+const createReservationTable = `CREATE TABLE IF NOT EXISTS RESERVATIONS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        RESERVATION_DATE DATE NOT NULL,
+        RESERVATION_TIME TIME NOT NULL,
+        GUESTS INT NOT NULL,
+        NOTES VARCHAR(255) NULL,
+        STATUS ENUM('pending', 'confirmed', 'cancelled') NOT NULL DEFAULT 'pending',
+        CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID)
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
@@ -138,5 +153,6 @@ module.exports = {
     createCartItemTable,
     createOrderTable,
     createOrderItemTable,
-    createOrderStatusHistoryTable
+    createOrderStatusHistoryTable,
+    createReservationTable
 }
