@@ -88,11 +88,55 @@ const createCartItemTable = `CREATE TABLE IF NOT EXISTS CART_ITEMS (
     );
 `;
 
+// Create Orders Table (one row per order)
+// TOTAL is calculated by the backend from MENU_ITEMS prices, never sent by the browser
+// PAYMENT_METHOD: 'cash' (cash on delivery) or 'card' (simulated online payment, no card data stored)
+// STATUS follows the steps the admin moves it through
+const createOrderTable = `CREATE TABLE IF NOT EXISTS ORDERS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        ORDER_TYPE ENUM('pickup', 'delivery') NOT NULL,
+        DELIVERY_ADDRESS VARCHAR(255) NULL,
+        PAYMENT_METHOD ENUM('cash', 'card') NOT NULL,
+        PAYMENT_STATUS ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
+        STATUS ENUM('received', 'preparing', 'out_for_delivery', 'delivered', 'cancelled') NOT NULL DEFAULT 'received',
+        TOTAL DECIMAL(10, 2) NOT NULL,
+        CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID)
+    );
+`;
+
+// Create Order Items Table (the dishes inside each order)
+// PRICE is copied from MENU_ITEMS when ordering, so old orders keep their price if the menu changes
+const createOrderItemTable = `CREATE TABLE IF NOT EXISTS ORDER_ITEMS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        ORDER_ID INT NOT NULL,
+        MENU_ITEM_ID INT NOT NULL,
+        QUANTITY INT NOT NULL,
+        PRICE DECIMAL(8, 2) NOT NULL,
+        FOREIGN KEY (ORDER_ID) REFERENCES ORDERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (MENU_ITEM_ID) REFERENCES MENU_ITEMS(ID)
+    );
+`;
+
+// Create Order Status History Table (every status change with its time, used by the tracking page)
+const createOrderStatusHistoryTable = `CREATE TABLE IF NOT EXISTS ORDER_STATUS_HISTORY (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        ORDER_ID INT NOT NULL,
+        STATUS ENUM('received', 'preparing', 'out_for_delivery', 'delivered', 'cancelled') NOT NULL,
+        CHANGED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (ORDER_ID) REFERENCES ORDERS(ID) ON DELETE CASCADE
+    );
+`;
+
 module.exports = {
     db,
     createUserTable,
     createAuthLogTable,
     createCategoryTable,
     createMenuItemTable,
-    createCartItemTable
+    createCartItemTable,
+    createOrderTable,
+    createOrderItemTable,
+    createOrderStatusHistoryTable
 }
