@@ -27,6 +27,11 @@ The frontend is in another repo called tabliya-frontend.
 7. Run scripts/setupMenu.sql in MySQL Workbench to add the categories and the menu
 8. The backend works on http://127.0.0.1:5000/api/v1
 
+## Testing with Postman
+1. Open Postman and import postman/Tabliya.postman_collection.json
+2. Open the Tabliya API collection, go to Variables and add the customer and admin email and password
+3. Run the requests folder by folder. Log in first (Auth folder), Postman keeps the login cookie
+
 ## Security
 - Passwords are hashed with bcrypt
 - The login token is saved in an HttpOnly cookie
@@ -34,7 +39,6 @@ The frontend is in another repo called tabliya-frontend.
 - Customers can only see their own cart, orders and bookings
 - All SQL queries use ? to stop SQL injection
 - Login is limited to 5 tries per minute
-- Every sign up and login (success and failure) is saved in the AUTH_LOGS table
 - The admin account is made by a setup script from the .env file, not written in the code
 - Errors do not show the server details to the user
 

@@ -15,7 +15,7 @@ const db = mysql.createPool({
 // Create User Table
 // EMAIL is UNIQUE -> duplicate sign-ups fail with ER_DUP_ENTRY (we send 409)
 // PASSWORD stores the bcrypt hash only, never the real password
-// ROLE: new accounts are always 'customer'; the admin is created by the seed script
+// ROLE: new accounts are always 'customer'; the admin is created by the setup script
 // IS_ACTIVE: admin can deactivate an account instead of deleting it (keeps its orders)
 const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
         ID INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,23 +28,6 @@ const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
         IS_ACTIVE BOOLEAN NOT NULL DEFAULT TRUE,
         CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP
     );
-`;
-
-// Create Auth Logs Table (security logging)
-// Every sign-up, login (success AND failure) and logout is saved here
-// USER_ID can be NULL: a failed login with an unknown email has no user
-// ON DELETE SET NULL: if a user is deleted, their logs are kept
-const createAuthLogTable = `CREATE TABLE IF NOT EXISTS AUTH_LOGS (
-        ID INT AUTO_INCREMENT PRIMARY KEY,
-        USER_ID INT NULL,
-        EMAIL VARCHAR(255) NOT NULL,
-        EVENT ENUM('register', 'login', 'logout') NOT NULL,
-        SUCCESS BOOLEAN NOT NULL,
-        IP_ADDRESS VARCHAR(45) NOT NULL,
-        CREATED_AT DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE SET NULL
-    );
-    
 `;
 
 // Create Categories Table (Breakfast, Mains, Sandwiches, Desserts, Drinks)
@@ -147,7 +130,6 @@ const createReservationTable = `CREATE TABLE IF NOT EXISTS RESERVATIONS (
 module.exports = {
     db,
     createUserTable,
-    createAuthLogTable,
     createCategoryTable,
     createMenuItemTable,
     createCartItemTable,
