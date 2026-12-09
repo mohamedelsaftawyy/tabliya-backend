@@ -1,4 +1,5 @@
--- Starting menu for Tabliya (run once in MySQL Workbench)
+-- Setup script: adds the categories and the starting menu for Tabliya
+-- Run once in MySQL Workbench (after node server.js has made the tables)
 USE tabliya;
 
 INSERT INTO CATEGORIES (NAME) VALUES
