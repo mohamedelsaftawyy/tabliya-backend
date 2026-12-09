@@ -1,3 +1,7 @@
+// User controller: profiles and user management
+// Logged-in user: update my own name, phone and address
+// Admin: see all users, activate or deactivate a customer account
+
 const { db } = require('../db');
 const { sanitizeInput } = require('../utils/validators');
 

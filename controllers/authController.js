@@ -1,3 +1,6 @@
+// Auth controller: sign up, log in, log out, and "who am I"
+// Passwords are hashed with bcrypt, and the login token (JWT) is saved in an HttpOnly cookie
+
 const bcrypt = require('bcrypt');
 const { db } = require('../db');
 const dotenv = require('dotenv');
