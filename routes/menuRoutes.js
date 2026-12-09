@@ -24,7 +24,7 @@ menuRouter.get('/:id', retrieveMenuItemById);
 // Admin routes: must be logged in (verifyToken) AND be an admin (verifyRole)
 menuRouter.post('/', verifyToken, verifyRole(['admin']), createMenuItem);
 menuRouter.put('/:id', verifyToken, verifyRole(['admin']), updateMenuItem);
-menuRouter.patch('/:id/availability', verifyToken, verifyRole(['admin']), updateAvailability);
+menuRouter.put('/:id/availability', verifyToken, verifyRole(['admin']), updateAvailability);
 menuRouter.delete('/:id', verifyToken, verifyRole(['admin']), deleteMenuItem);
 
 module.exports = menuRouter;

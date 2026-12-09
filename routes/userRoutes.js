@@ -14,10 +14,10 @@ userRouter.use(verifyToken);
 
 // Update my own profile (customer or admin)
 // '/me' comes BEFORE '/:id' so "me" is not read as an id
-userRouter.patch('/me', updateMyProfile);
+userRouter.put('/me', updateMyProfile);
 
 // Admin only
 userRouter.get('/', verifyRole(['admin']), getAllUsers);
-userRouter.patch('/:id/status', verifyRole(['admin']), updateUserStatus);
+userRouter.put('/:id/status', verifyRole(['admin']), updateUserStatus);
 
 module.exports = userRouter;
