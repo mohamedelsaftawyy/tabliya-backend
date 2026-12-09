@@ -157,8 +157,7 @@
                 "login"
               ]
             },
-            "description": "Expected 401 Invalid email or password. Saved in AUTH_LOGS.",
-            "body": {
+            "description": "Expected 401 Invalid email or password. The 6th try in one minute gives 429.",            "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"WrongPass1!\"\n}",
               "options": {
