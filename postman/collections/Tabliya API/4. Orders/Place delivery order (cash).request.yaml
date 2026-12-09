@@ -1,0 +1,15 @@
+$kind: http-request
+description: Customer. Needs items in the cart. Expected 201, paymentStatus pending.
+url: "{{baseUrl}}/orders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "orderType": "delivery",
+      "paymentMethod": "cash",
+      "address": "12 Tahrir St, Cairo"
+    }
+order: 1000

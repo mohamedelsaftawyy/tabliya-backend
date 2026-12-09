@@ -1,0 +1,14 @@
+$kind: http-request
+description: Expected 200 with role admin.
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+order: 6000

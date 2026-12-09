@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Login as admin first. Expected 201. As customer: 403."
+url: "{{baseUrl}}/menu"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "categoryId": 5,
+      "name": "Hibiscus",
+      "description": "Cold karkade drink",
+      "price": 30,
+      "image": "tea.jpg"
+    }
+order: 6000

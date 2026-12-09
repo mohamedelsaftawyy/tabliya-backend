@@ -1,0 +1,14 @@
+$kind: http-request
+description: Expected 400.
+url: "{{baseUrl}}/orders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "orderType": "delivery",
+      "paymentMethod": "cash"
+    }
+order: 3000

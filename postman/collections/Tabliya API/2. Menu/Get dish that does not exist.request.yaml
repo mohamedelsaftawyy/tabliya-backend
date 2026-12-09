@@ -1,0 +1,5 @@
+$kind: http-request
+description: Expected 404.
+url: "{{baseUrl}}/menu/999"
+method: GET
+order: 5000

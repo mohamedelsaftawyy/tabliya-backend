@@ -1,0 +1,14 @@
+$kind: http-request
+description: Customer. Expected 201, paymentStatus paid. No card data is sent.
+url: "{{baseUrl}}/orders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "orderType": "pickup",
+      "paymentMethod": "card"
+    }
+order: 2000

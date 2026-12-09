@@ -1,0 +1,5 @@
+$kind: http-request
+description: Admin. Expected 200.
+url: "{{baseUrl}}/reservations"
+method: GET
+order: 5000

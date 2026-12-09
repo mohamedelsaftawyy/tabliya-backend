@@ -1,0 +1,15 @@
+$kind: http-request
+description: Expected 409 Email already exists.
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Customer",
+      "email": "test.customer@example.com",
+      "password": "Test@1234"
+    }
+order: 2000

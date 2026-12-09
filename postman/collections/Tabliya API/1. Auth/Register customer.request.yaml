@@ -1,0 +1,17 @@
+$kind: http-request
+description: Expected 201. Sets the authToken cookie.
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Customer",
+      "email": "test.customer@example.com",
+      "password": "Test@1234",
+      "phone": "01012345678",
+      "address": "12 Tahrir St, Cairo"
+    }
+order: 1000

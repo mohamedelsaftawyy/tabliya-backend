@@ -1,0 +1,13 @@
+$kind: http-request
+description: Admin. Expected 200.
+url: "{{baseUrl}}/users/3/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isActive": true
+    }
+order: 4000

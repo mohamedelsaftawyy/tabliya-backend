@@ -1,0 +1,13 @@
+$kind: http-request
+description: Admin. Then customer login gives 403.
+url: "{{baseUrl}}/users/3/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isActive": false
+    }
+order: 3000

@@ -1,0 +1,3 @@
+$kind: collection
+description: Public menu routes and admin-only menu management.
+order: 2000

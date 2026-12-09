@@ -1,0 +1,5 @@
+$kind: http-request
+description: Public. Expected 200 with CATEGORY from the JOIN.
+url: "{{baseUrl}}/menu"
+method: GET
+order: 1000

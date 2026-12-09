@@ -1,0 +1,13 @@
+$kind: http-request
+description: Admin. Expected 200.
+url: "{{baseUrl}}/reservations/2/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "confirmed"
+    }
+order: 6000

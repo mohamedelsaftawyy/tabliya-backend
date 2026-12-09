@@ -1,0 +1,5 @@
+$kind: http-request
+description: Public. Expected 200 Koshari + lastViewedItem cookie.
+url: "{{baseUrl}}/menu/4"
+method: GET
+order: 3000

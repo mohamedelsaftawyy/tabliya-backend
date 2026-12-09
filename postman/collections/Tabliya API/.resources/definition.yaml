@@ -1,0 +1,8 @@
+$kind: collection
+description: "All endpoints of the Tabliya backend (KH5041CMD). Base URL: http://127.0.0.1:5000/api/v1. Log in first (Auth folder) – Postman keeps the authToken cookie. Fill in the email/password variables in the collection Variables tab before running."
+variables:
+  baseUrl: http://127.0.0.1:5000/api/v1
+  customerEmail: msaftawy20@gmail.com
+  customerPassword: ""
+  adminEmail: admin@tabliya.com
+  adminPassword: ""

@@ -1,0 +1,3 @@
+$kind: collection
+description: Customer places and views orders; admin moves the status.
+order: 4000

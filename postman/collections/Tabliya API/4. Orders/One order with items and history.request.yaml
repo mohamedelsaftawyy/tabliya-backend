@@ -1,0 +1,5 @@
+$kind: http-request
+description: Customer (own orders only) or admin. Expected 200.
+url: "{{baseUrl}}/orders/1"
+method: GET
+order: 6000
