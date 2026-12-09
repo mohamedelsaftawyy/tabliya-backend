@@ -1,0 +1,5 @@
+$kind: http-request
+description: Public. Expected 200.
+url: "{{baseUrl}}/menu/categories"
+method: GET
+order: 2000

@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: b3e026ab-bd5b-46db-818f-62728cd66c7b
+
+cloudResources:
+  collections:
+    ../postman/collections/Tabliya API: c1fedf22-30e8-499f-8208-8feacdab607b
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

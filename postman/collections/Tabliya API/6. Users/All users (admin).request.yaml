@@ -1,0 +1,5 @@
+$kind: http-request
+description: Admin. Expected 200 with no PASSWORD field.
+url: "{{baseUrl}}/users"
+method: GET
+order: 2000

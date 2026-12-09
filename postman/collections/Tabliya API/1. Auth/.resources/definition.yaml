@@ -1,0 +1,3 @@
+$kind: collection
+description: Sign up, login, logout and who is logged in. Postman keeps the authToken cookie after login, like a browser.
+order: 1000

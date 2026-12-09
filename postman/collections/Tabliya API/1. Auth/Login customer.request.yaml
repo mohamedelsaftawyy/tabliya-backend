@@ -1,0 +1,14 @@
+$kind: http-request
+description: Expected 200 with role customer.
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{customerEmail}}",
+      "password": "{{customerPassword}}"
+    }
+order: 4000

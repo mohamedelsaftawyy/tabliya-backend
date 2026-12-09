@@ -1,0 +1,5 @@
+$kind: http-request
+description: Expected 200. A dish in past orders gives 409.
+url: "{{baseUrl}}/menu/16"
+method: DELETE
+order: 9000

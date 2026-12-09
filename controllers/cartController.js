@@ -1,3 +1,6 @@
+// Cart controller: the customer's cart (saved in the CART_ITEMS table)
+// View the cart, add a dish, change a quantity, remove a dish
+// Every route is for logged-in customers only, and each query uses "USER_ID = ?" so users only touch their own cart
 const { db } = require('../db');
 
 // Quantity must be a whole number from 1 to 20
@@ -14,11 +17,12 @@ const getCart = async (req, res) => {
             m.NAME, m.PRICE, m.IMAGE, m.IS_AVAILABLE
             FROM CART_ITEMS AS c
             INNER JOIN MENU_ITEMS AS m ON c.MENU_ITEM_ID = m.ID
-            WHERE c.USER_ID = ?
-            ORDER BY c.ADDED_AT`;
+            WHERE c.USER_ID = ?`;
         const [items] = await db.query(query, [req.user.id]);
 
         // Add up price x quantity for every row
+        // forEach runs the code inside { } once for each dish in the items array
+        // Number() turns PRICE into a number (MySQL sends DECIMAL values as text)
         let total = 0;
         items.forEach(item => {
             total += Number(item.PRICE) * item.QUANTITY;

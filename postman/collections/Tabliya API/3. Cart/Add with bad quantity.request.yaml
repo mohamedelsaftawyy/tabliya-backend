@@ -1,0 +1,14 @@
+$kind: http-request
+description: Expected 400.
+url: "{{baseUrl}}/cart"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "menuItemId": 4,
+      "quantity": 50
+    }
+order: 3000

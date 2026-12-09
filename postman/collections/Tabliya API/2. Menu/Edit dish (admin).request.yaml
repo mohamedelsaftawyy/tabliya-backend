@@ -1,0 +1,17 @@
+$kind: http-request
+description: Use the ID from Add dish. Expected 200.
+url: "{{baseUrl}}/menu/16"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "categoryId": 5,
+      "name": "Hibiscus",
+      "description": "Cold karkade with mint",
+      "price": 35,
+      "image": "tea.jpg"
+    }
+order: 7000

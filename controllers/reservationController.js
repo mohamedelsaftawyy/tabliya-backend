@@ -1,3 +1,7 @@
+// Reservation controller: table bookings
+// Customer: book a table, see my bookings, cancel my booking
+// Admin: see all bookings, confirm or cancel a booking
+
 const { db } = require('../db');
 
 // Booking times the restaurant offers (every hour from 12:00 to 22:00)

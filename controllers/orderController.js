@@ -1,6 +1,10 @@
+// Order controller: everything about orders
+// Customer: place an order from the cart, see my orders, open one order (tracking page)
+// Admin: see all orders and move an order to its next status
+// Every query uses the shared connection pool from db.js and ? placeholders (prevents SQL injection)
 const { db } = require('../db');
 
-// Which status can come next, for each order type (admin can't skip steps)
+// Which status can come next, for each order type (the admin can't skip steps)
 const deliverySteps = {
     received: ['preparing', 'cancelled'],
     preparing: ['out_for_delivery', 'cancelled'],
@@ -11,7 +15,7 @@ const pickupSteps = {
     preparing: ['delivered', 'cancelled'] // for pickup, 'delivered' means collected
 };
 
-// Customer: turn the cart into an order
+// Customer: turn the cart into an order (POST /orders)
 const placeOrder = async (req, res) => {
     const { orderType, paymentMethod, address } = req.body;
 
@@ -35,7 +39,7 @@ const placeOrder = async (req, res) => {
     }
 
     try {
-        // 1. Read the cart with the CURRENT prices from MENU_ITEMS
+        // 1. Read the cart with the CURRENT prices from MENU_ITEMS (never trust prices from the browser)
         const cartQuery = `SELECT c.MENU_ITEM_ID, c.QUANTITY, m.NAME, m.PRICE, m.IS_AVAILABLE
             FROM CART_ITEMS AS c
             INNER JOIN MENU_ITEMS AS m ON c.MENU_ITEM_ID = m.ID
@@ -60,64 +64,50 @@ const placeOrder = async (req, res) => {
         }
 
         // Simulated payment: card is "paid" straight away, cash is paid on delivery
+        // No card details are asked for or stored
         const paymentStatus = paymentMethod === 'card' ? 'paid' : 'pending';
         const deliveryAddress = orderType === 'delivery' ? address.trim() : null;
 
-        // 3. Transaction: all 4 steps succeed together, or none of them are saved
-        // getConnection() takes one connection from the pool so all queries use the same one
-        const connection = await db.getConnection();
-        try {
-            await connection.beginTransaction();
+        // 3. Save the order
+        const orderQuery = `INSERT INTO ORDERS (USER_ID, ORDER_TYPE, DELIVERY_ADDRESS, PAYMENT_METHOD, PAYMENT_STATUS, TOTAL)
+            VALUES (?, ?, ?, ?, ?, ?)`;
+        const [orderResult] = await db.query(orderQuery,
+            [req.user.id, orderType, deliveryAddress, paymentMethod, paymentStatus, total]);
+        const orderId = orderResult.insertId; // the ID MySQL gave the new order
 
-            const orderQuery = `INSERT INTO ORDERS (USER_ID, ORDER_TYPE, DELIVERY_ADDRESS, PAYMENT_METHOD, PAYMENT_STATUS, TOTAL)
-                VALUES (?, ?, ?, ?, ?, ?)`;
-            const [orderResult] = await connection.query(orderQuery,
-                [req.user.id, orderType, deliveryAddress, paymentMethod, paymentStatus, total]);
-            const orderId = orderResult.insertId;
-
-            // Copy each cart row into ORDER_ITEMS with the price at this moment
-            for (const item of cartItems) {
-                await connection.query(
-                    "INSERT INTO ORDER_ITEMS (ORDER_ID, MENU_ITEM_ID, QUANTITY, PRICE) VALUES (?, ?, ?, ?)",
-                    [orderId, item.MENU_ITEM_ID, item.QUANTITY, item.PRICE]
-                );
-            }
-
-            // First step in the history
-            await connection.query(
-                "INSERT INTO ORDER_STATUS_HISTORY (ORDER_ID, STATUS) VALUES (?, 'received')",
-                [orderId]
+        // 4. Copy each cart row into ORDER_ITEMS with the price at this moment
+        for (const item of cartItems) {
+            await db.query(
+                "INSERT INTO ORDER_ITEMS (ORDER_ID, MENU_ITEM_ID, QUANTITY, PRICE) VALUES (?, ?, ?, ?)",
+                [orderId, item.MENU_ITEM_ID, item.QUANTITY, item.PRICE]
             );
-
-            // Empty the cart
-            await connection.query("DELETE FROM CART_ITEMS WHERE USER_ID = ?", [req.user.id]);
-
-            await connection.commit(); // save everything
-
-            // Remember pickup/delivery for next time (preference cookie)
-            res.cookie('preferredOrderType', orderType, {
-                maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
-                sameSite: 'lax'
-            });
-
-            return res.status(201).json({
-                message: "Order placed successfully",
-                data: {
-                    orderId: orderId,
-                    total: total.toFixed(2),
-                    paymentStatus: paymentStatus
-                }
-            });
-        } catch (error) {
-            await connection.rollback(); // undo everything from this order
-            return res.status(500).json({
-                message: "Could not place order"
-            });
-        } finally {
-            connection.release(); // give the connection back to the pool
         }
+
+        // 5. First step in the status history (used by the tracking page)
+        await db.query(
+            "INSERT INTO ORDER_STATUS_HISTORY (ORDER_ID, STATUS) VALUES (?, 'received')",
+            [orderId]
+        );
+
+        // 6. Empty the cart
+        await db.query("DELETE FROM CART_ITEMS WHERE USER_ID = ?", [req.user.id]);
+
+        // Remember pickup/delivery for next time (preference cookie)
+        res.cookie('preferredOrderType', orderType, {
+            maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production', // true when deployed on HTTPS
+            sameSite: 'lax'
+        });
+
+        return res.status(201).json({
+            message: "Order placed successfully",
+            data: {
+                orderId: orderId,
+                total: total.toFixed(2),
+                paymentStatus: paymentStatus
+            }
+        });
     } catch (error) {
         return res.status(500).json({
             message: "Database error"
@@ -125,7 +115,7 @@ const placeOrder = async (req, res) => {
     }
 };
 
-// Customer: list my own orders (newest first)
+// Customer: list my own orders, newest first (GET /orders/my)
 const getMyOrders = async (req, res) => {
     try {
         const query = `SELECT ID, ORDER_TYPE, STATUS, PAYMENT_METHOD, PAYMENT_STATUS, TOTAL, CREATED_AT
@@ -144,7 +134,8 @@ const getMyOrders = async (req, res) => {
     }
 };
 
-// Customer: read the preferredOrderType cookie (used to pre-select pickup/delivery on checkout)
+// Customer: read the preferredOrderType cookie (GET /orders/preference)
+// Used to pre-select pickup or delivery on the checkout page
 const getPreference = async (req, res) => {
     const orderType = req.cookies.preferredOrderType;
 
@@ -159,7 +150,7 @@ const getPreference = async (req, res) => {
     });
 };
 
-// One order with its dishes and status history
+// One order with its dishes and status history (GET /orders/:id)
 // Customers can only open their own orders, the admin can open any order
 const getOrderById = async (req, res) => {
     const id = Number(req.params.id);
@@ -174,7 +165,7 @@ const getOrderById = async (req, res) => {
         let query = "SELECT * FROM ORDERS WHERE ID = ?";
         const params = [id];
 
-        // Owner check for customers (prevents opening other people's orders)
+        // Owner check for customers (stops them opening other people's orders)
         if (req.user.role !== 'admin') {
             query += " AND USER_ID = ?";
             params.push(req.user.id);
@@ -188,12 +179,14 @@ const getOrderById = async (req, res) => {
             });
         }
 
+        // The dishes in the order (JOIN with MENU_ITEMS to get the names)
         const itemsQuery = `SELECT oi.QUANTITY, oi.PRICE, m.NAME, m.IMAGE
             FROM ORDER_ITEMS AS oi
             INNER JOIN MENU_ITEMS AS m ON oi.MENU_ITEM_ID = m.ID
             WHERE oi.ORDER_ID = ?`;
         const [items] = await db.query(itemsQuery, [id]);
 
+        // Every status change with its time
         const historyQuery = `SELECT STATUS, CHANGED_AT FROM ORDER_STATUS_HISTORY
             WHERE ORDER_ID = ? ORDER BY CHANGED_AT, ID`;
         const [history] = await db.query(historyQuery, [id]);
@@ -212,7 +205,7 @@ const getOrderById = async (req, res) => {
     }
 };
 
-// Admin: list every order with the customer's name (JOIN with USERS)
+// Admin: list every order with the customer's name and phone (GET /orders)
 const getAllOrders = async (req, res) => {
     try {
         const query = `SELECT o.ID, o.ORDER_TYPE, o.STATUS, o.PAYMENT_METHOD, o.PAYMENT_STATUS,
@@ -234,7 +227,7 @@ const getAllOrders = async (req, res) => {
     }
 };
 
-// Admin: move an order to its next status
+// Admin: move an order to its next status (PUT /orders/:id/status)
 const updateOrderStatus = async (req, res) => {
     const id = Number(req.params.id);
     const { status } = req.body;

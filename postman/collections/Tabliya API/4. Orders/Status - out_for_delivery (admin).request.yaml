@@ -1,0 +1,14 @@
+$kind: http-request
+name: Status -> out_for_delivery (admin)
+description: Admin, delivery orders only.
+url: "{{baseUrl}}/orders/1/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "out_for_delivery"
+    }
+order: 9000

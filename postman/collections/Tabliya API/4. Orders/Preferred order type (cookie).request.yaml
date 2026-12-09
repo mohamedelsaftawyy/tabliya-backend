@@ -1,0 +1,5 @@
+$kind: http-request
+description: Reads the preferredOrderType cookie.
+url: "{{baseUrl}}/orders/preference"
+method: GET
+order: 5000

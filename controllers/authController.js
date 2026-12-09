@@ -1,3 +1,6 @@
+// Auth controller: sign up, log in, log out, and "who am I"
+// Passwords are hashed with bcrypt, and the login token (JWT) is saved in an HttpOnly cookie
+
 const bcrypt = require('bcrypt');
 const { db } = require('../db');
 const dotenv = require('dotenv');
@@ -8,7 +11,6 @@ const {
     validatePassword
 } = require('../utils/validators');
 const signToken = require('../utils/signToken');
-const logAuthEvent = require('../utils/authLogger');
 
 dotenv.config();
 
@@ -61,7 +63,7 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(cleanPassword, 12);
 
         // 6. Parameterized query
-        // New accounts are always 'customer' (the admin is made by the seed script)
+        // New accounts are always 'customer' (the admin is made by the setup script)
         const query = `
             INSERT INTO USERS (NAME, EMAIL, PASSWORD, PHONE, ADDRESS, ROLE)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -87,18 +89,12 @@ const registerUser = async (req, res) => {
             maxAge: 60 * 60 * 1000 // 1 hour
         });
 
-        // Security log: successful sign-up
-        await logAuthEvent(result.insertId, cleanEmail, 'register', true, req.ip);
-
         return res.status(201).json({
             message: 'User registered successfully'
         });
 
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
-            // Security log: failed sign-up (email already used)
-            await logAuthEvent(null, cleanEmail, 'register', false, req.ip);
-
             return res.status(409).json({
                 message: 'Email already exists'
             });
@@ -132,9 +128,6 @@ const loginUser = async (req, res) => {
         ]);
 
         if (users.length === 0) {
-            // Security log: failed login (no account with this email)
-            await logAuthEvent(null, cleanEmail, 'login', false, req.ip);
-
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
@@ -149,9 +142,6 @@ const loginUser = async (req, res) => {
         );
 
         if (!isMatch) {
-            // Security log: failed login (wrong password)
-            await logAuthEvent(user.ID, cleanEmail, 'login', false, req.ip);
-
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
@@ -160,8 +150,6 @@ const loginUser = async (req, res) => {
         // Deactivated accounts can't log in (the admin turned them off)
         // This check is AFTER the password check, so only someone with the right password sees this message
         if (!user.IS_ACTIVE) {
-            await logAuthEvent(user.ID, cleanEmail, 'login', false, req.ip);
-
             return res.status(403).json({
                 message: 'This account has been deactivated'
             });
@@ -177,9 +165,6 @@ const loginUser = async (req, res) => {
             sameSite: 'lax',
             maxAge: 60 * 60 * 1000 // 1 hour
         });
-
-        // Security log: successful login
-        await logAuthEvent(user.ID, cleanEmail, 'login', true, req.ip);
 
         return res.status(200).json({
             message: 'User logged in successfully',

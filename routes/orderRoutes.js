@@ -25,6 +25,6 @@ orderRouter.get('/preference', verifyRole(['customer']), getPreference);
 orderRouter.get('/:id', verifyRole(['customer', 'admin']), getOrderById);
 
 // Admin only: move the order to the next status
-orderRouter.patch('/:id/status', verifyRole(['admin']), updateOrderStatus);
+orderRouter.put('/:id/status', verifyRole(['admin']), updateOrderStatus);
 
 module.exports = orderRouter;

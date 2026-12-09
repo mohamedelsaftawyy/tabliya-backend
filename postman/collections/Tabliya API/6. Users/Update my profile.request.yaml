@@ -1,0 +1,15 @@
+$kind: http-request
+description: Any logged-in user. Expected 200.
+url: "{{baseUrl}}/users/me"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Mohamed Sherif",
+      "phone": "01012345678",
+      "address": "12 Tahrir St, Cairo"
+    }
+order: 1000

@@ -16,7 +16,7 @@ cartRouter.use(verifyToken, verifyRole(['customer']));
 
 cartRouter.get('/', getCart);
 cartRouter.post('/', addToCart);
-cartRouter.patch('/:id', updateCartItem);
+cartRouter.put('/:id', updateCartItem);
 cartRouter.delete('/:id', removeCartItem);
 
 module.exports = cartRouter;

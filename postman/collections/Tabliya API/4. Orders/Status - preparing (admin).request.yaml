@@ -1,0 +1,14 @@
+$kind: http-request
+name: Status -> preparing (admin)
+description: Admin. Expected 200.
+url: "{{baseUrl}}/orders/1/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "preparing"
+    }
+order: 8000

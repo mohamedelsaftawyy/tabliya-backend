@@ -1,0 +1,5 @@
+$kind: http-request
+description: Expected 200 (no password in the response). 401 when logged out.
+url: "{{baseUrl}}/auth/me"
+method: GET
+order: 7000

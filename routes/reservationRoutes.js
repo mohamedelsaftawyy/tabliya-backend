@@ -19,7 +19,7 @@ reservationRouter.post('/', verifyRole(['customer']), createReservation);
 reservationRouter.get('/', verifyRole(['admin']), getAllReservations);
 reservationRouter.get('/my', verifyRole(['customer']), getMyReservations);
 
-reservationRouter.patch('/:id/cancel', verifyRole(['customer']), cancelMyReservation);
-reservationRouter.patch('/:id/status', verifyRole(['admin']), updateReservationStatus);
+reservationRouter.put('/:id/cancel', verifyRole(['customer']), cancelMyReservation);
+reservationRouter.put('/:id/status', verifyRole(['admin']), updateReservationStatus);
 
 module.exports = reservationRouter;

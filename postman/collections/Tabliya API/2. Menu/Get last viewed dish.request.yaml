@@ -1,0 +1,5 @@
+$kind: http-request
+description: Reads the lastViewedItem cookie. Expected 200.
+url: "{{baseUrl}}/menu/last-viewed"
+method: GET
+order: 4000

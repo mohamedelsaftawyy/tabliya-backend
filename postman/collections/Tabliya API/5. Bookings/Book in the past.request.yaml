@@ -1,0 +1,15 @@
+$kind: http-request
+description: Expected 400.
+url: "{{baseUrl}}/reservations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2025-01-01",
+      "time": "19:00",
+      "guests": 2
+    }
+order: 2000

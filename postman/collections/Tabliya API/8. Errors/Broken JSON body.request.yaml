@@ -1,0 +1,10 @@
+$kind: http-request
+description: Expected 400 Invalid request body (no stack trace).
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"email": }'
+order: 2000

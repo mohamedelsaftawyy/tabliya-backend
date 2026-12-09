@@ -1,0 +1,3 @@
+$kind: collection
+description: Customer only (login as customer first).
+order: 3000

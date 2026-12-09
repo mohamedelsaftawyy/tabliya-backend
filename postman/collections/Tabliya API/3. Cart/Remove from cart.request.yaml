@@ -1,0 +1,5 @@
+$kind: http-request
+description: Expected 200.
+url: "{{baseUrl}}/cart/1"
+method: DELETE
+order: 5000

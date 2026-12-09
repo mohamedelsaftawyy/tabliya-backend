@@ -1,3 +1,6 @@
+// Menu controller: the dishes and categories
+// Public: see the menu, the categories, one dish, and the last viewed dish (tracking cookie)
+// Admin: add, edit, mark sold out and delete dishes
 const { db } = require('../db');
 
 // Get every dish with its category name (public: used by the menu page)
@@ -7,8 +10,7 @@ const retrieveAllMenuItems = async (req, res) => {
         const query = `SELECT m.ID, m.NAME, m.DESCRIPTION, m.PRICE, m.IMAGE, m.IS_AVAILABLE,
             c.NAME AS CATEGORY
             FROM MENU_ITEMS AS m
-            INNER JOIN CATEGORIES AS c ON m.CATEGORY_ID = c.ID
-            ORDER BY c.ID, m.ID`;
+            INNER JOIN CATEGORIES AS c ON m.CATEGORY_ID = c.ID`;
         const [items] = await db.query(query);
 
         return res.status(200).json({
@@ -142,7 +144,7 @@ const createMenuItem = async (req, res) => {
             data: result
         });
     } catch (error) {
-        // The categoryId does not exist in CATEGORIES (foreign key check)
+        // ER_NO_REFERENCED_ROW_2 = the categoryId does not exist in CATEGORIES (foreign key check)
         if (error.code === 'ER_NO_REFERENCED_ROW_2') {
             return res.status(400).json({
                 message: "Category does not exist"
@@ -265,7 +267,8 @@ const deleteMenuItem = async (req, res) => {
             message: "Menu item deleted successfully"
         });
     } catch (error) {
-        // The dish is used in old orders, so it can't be deleted (foreign key)
+        // ER_ROW_IS_REFERENCED_2 = MySQL refuses to delete a row that another table still points to
+        // Here: ORDER_ITEMS has a foreign key to MENU_ITEMS, so a dish in old orders can't be deleted
         if (error.code === 'ER_ROW_IS_REFERENCED_2') {
             return res.status(409).json({
                 message: "This item is in past orders, mark it as sold out instead"

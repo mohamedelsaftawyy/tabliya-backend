@@ -1,0 +1,13 @@
+$kind: http-request
+description: Use a cart row ID from Get my cart. Expected 200.
+url: "{{baseUrl}}/cart/1"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "quantity": 1
+    }
+order: 4000

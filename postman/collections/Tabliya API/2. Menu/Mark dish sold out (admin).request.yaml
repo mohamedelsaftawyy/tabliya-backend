@@ -1,0 +1,13 @@
+$kind: http-request
+description: Expected 200.
+url: "{{baseUrl}}/menu/16/availability"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isAvailable": false
+    }
+order: 8000
