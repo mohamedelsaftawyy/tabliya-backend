@@ -1,16 +1,17 @@
-const mysql = require("mysql2/promise");
+const mysql = require("mysql2/promise"); // MySQL driver; the /promise version lets us use async/await
 const dotenv = require("dotenv");
-dotenv.config();
+dotenv.config(); // load the DB_ values from .env
 
 // One shared connection pool for the whole app (Singleton)
+// A pool keeps a few connections open and reuses them, instead of opening a new one for every query
 // Login details come from .env so no password is written in the code
 const db = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: 3306,
+    host: process.env.DB_HOST,         // where MySQL runs (localhost)
+    port: 3306,                        // MySQL's default port
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
-}); // configs
+    database: process.env.DB_NAME      // the tabliya database
+});
 
 // Create User Table
 // EMAIL is UNIQUE -> duplicate sign-ups fail with ER_DUP_ENTRY (we send 409)

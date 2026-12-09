@@ -1,4 +1,4 @@
-const { app } = require('./index.js');
+const { app } = require('./index.js'); // the Express app with all middleware and routes
 const { 
   db, 
   createUserTable,
@@ -8,10 +8,12 @@ const {
   createOrderTable,
   createOrderItemTable,
   createOrderStatusHistoryTable,
-  createReservationTable } = require('./db.js');
+  createReservationTable } = require('./db.js'); // the connection pool and the CREATE TABLE queries
 const dotenv = require('dotenv');
-dotenv.config();
+dotenv.config(); // load PORT and HOSTNAME from .env
 
+// Creates the tables (if they don't exist yet), then starts the server
+// async so we can use await: each table is made before the next one
 async function startServer() {
   try {
     // USERS first: CART_ITEMS, ORDERS and RESERVATIONS have foreign keys that point to USERS
@@ -43,13 +45,15 @@ async function startServer() {
     await db.query(createReservationTable);
     console.log('Reservations table created or already exists.');
 
+    // Start listening for requests on 127.0.0.1:5000 (values from .env)
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
     });
   } catch (error) {
+    // If MySQL is off or a table fails, show the error and don't start the server
     console.error('Error initializing the database:', error);
-    process.exitCode = 1;
-    await db.end(); 
+    process.exitCode = 1; // 1 = the program ended with an error
+    await db.end();       // close the database connections
   }
 }
 
