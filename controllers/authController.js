@@ -11,6 +11,7 @@ const {
     validatePassword
 } = require('../utils/validators');
 const signToken = require('../utils/signToken');
+const getFingerprint = require('../utils/fingerprint');
 
 dotenv.config();
 
@@ -78,8 +79,8 @@ const registerUser = async (req, res) => {
             'customer'
         ]);
 
-        // create token
-        const token = signToken(result.insertId, 'customer');
+        // create token (tied to this browser, machine and origin)
+        const token = signToken(result.insertId, 'customer', getFingerprint(req));
 
         // set token in cookie
         res.cookie('authToken', token, {
@@ -155,8 +156,8 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // create token
-        const token = signToken(user.ID, user.ROLE);
+        // create token (tied to this browser, machine and origin)
+        const token = signToken(user.ID, user.ROLE, getFingerprint(req));
 
         // Set token in cookie
         res.cookie('authToken', token, {
