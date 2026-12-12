@@ -35,12 +35,17 @@ The frontend is in another repo called tabliya-frontend.
 ## Security
 - Passwords are hashed with bcrypt
 - The login token is saved in an HttpOnly cookie
+- The login token only works from the browser, device and website that logged in
 - Customers and admin have different permissions
 - Customers can only see their own cart, orders and bookings
 - All SQL queries use ? to stop SQL injection
 - Login is limited to 5 tries per minute
 - The admin account is made by a setup script from the .env file, not written in the code
 - Errors do not show the server details to the user
+
+## Bonus
+- Countdown: GET /api/v1/countdown works out the time left until Avengers: Doomsday opens in Egypt (Wednesday 16 December 2026, 12:00 AM Cairo time) using the server's clock, so the user's device time doesn't change it.
+- Token tied to the browser: at login the server hashes the User-Agent, IP and Origin with Node's built-in crypto (utils/fingerprint.js) and saves the hash in the JWT. verifyToken checks it on every request, so a token copied to another browser, device or website gets 401.
 
 ## AI use
 I used Google Gemini to make the pictures.
