@@ -1,7 +1,7 @@
 $kind: http-request
 description: On a new order. Expected 400 Cannot change status.
 url: "{{baseUrl}}/orders/2/status"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:

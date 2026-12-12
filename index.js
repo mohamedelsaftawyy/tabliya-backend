@@ -12,6 +12,7 @@ const orderRouter = require('./routes/orderRoutes');
 const reservationRouter = require('./routes/reservationRoutes');
 const userRouter = require('./routes/userRoutes');
 const statsRouter = require('./routes/statsRoutes');
+const countdownRoutes = require('./routes/countdownRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -38,6 +39,7 @@ app.use('/api/v1/orders', orderRouter);
 app.use('/api/v1/reservations', reservationRouter);
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/stats', statsRouter);
+app.use('/api/v1/countdown', countdownRoutes);
 
 // Unknown route -> 404 as JSON (instead of Express's default HTML page)
 // It is after all the routes, so it only runs when no route matched

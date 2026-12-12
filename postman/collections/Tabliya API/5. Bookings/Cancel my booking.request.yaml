@@ -1,5 +1,5 @@
 $kind: http-request
 description: Customer (own booking only). Expected 200.
 url: "{{baseUrl}}/reservations/1/cancel"
-method: PATCH
+method: PUT
 order: 4000
