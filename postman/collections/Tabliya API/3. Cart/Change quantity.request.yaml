@@ -1,7 +1,7 @@
 $kind: http-request
 description: Use a cart row ID from Get my cart. Expected 200.
 url: "{{baseUrl}}/cart/1"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:

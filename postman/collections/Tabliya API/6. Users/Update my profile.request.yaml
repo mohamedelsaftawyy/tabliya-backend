@@ -1,7 +1,7 @@
 $kind: http-request
 description: Any logged-in user. Expected 200.
 url: "{{baseUrl}}/users/me"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:

@@ -2,7 +2,7 @@ $kind: http-request
 name: Status -> preparing (admin)
 description: Admin. Expected 200.
 url: "{{baseUrl}}/orders/1/status"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:

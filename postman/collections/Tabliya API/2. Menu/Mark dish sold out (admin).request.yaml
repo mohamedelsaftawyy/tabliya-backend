@@ -1,7 +1,7 @@
 $kind: http-request
 description: Expected 200.
 url: "{{baseUrl}}/menu/16/availability"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:

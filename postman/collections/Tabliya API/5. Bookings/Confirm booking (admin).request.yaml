@@ -1,7 +1,7 @@
 $kind: http-request
 description: Admin. Expected 200.
 url: "{{baseUrl}}/reservations/2/status"
-method: PATCH
+method: PUT
 headers:
   Content-Type: application/json
 body:
